@@ -70,8 +70,10 @@ section { display: grid; grid-template-columns: calc(96 * var(--u)) minmax(0, 1f
 
 footer { margin-top: auto; display: flex; gap: calc(12 * var(--u)); }
 
-/* no 3D PC here (phones, no WebGL): a still of it above the name, grey until touched, like the real one */
-.still { display: block; width: max-content; margin-bottom: 20px; }
+/* no 3D PC here (phones, no WebGL): a still of it above the name, the way to jmtorr3.sh. So it reads as
+   something to tap: it says where it goes, bobs gently, warms into color every few seconds as if waking
+   up, and gives under a finger */
+.still { display: flex; align-items: center; gap: 14px; width: max-content; margin-bottom: 20px; -webkit-tap-highlight-color: transparent; }
 .still img {
   display: block;
   width: 64px; /* 2px a pixel, like the 3D one */
@@ -79,9 +81,23 @@ footer { margin-top: auto; display: flex; gap: calc(12 * var(--u)); }
   image-rendering: pixelated;
   filter: grayscale(1) contrast(0.9);
   opacity: 0.85;
-  transition: filter 0.4s, opacity 0.4s;
+  animation: still-bob 3.2s ease-in-out infinite, still-wake 7s ease-in-out 1.5s infinite;
+  transition: filter 0.4s, opacity 0.4s, transform 0.15s;
 }
-.still:hover img, .still:focus-visible img, .still:active img { filter: none; opacity: 1; }
+.still > span { color: var(--muted); font-size: 13px; }
+.still .go { display: inline-block; transition: transform 0.2s; }
+.still:hover img, .still:focus-visible img, .still:active img { filter: none; opacity: 1; animation: none; }
+.still:hover > span, .still:focus-visible > span, .still:active > span { color: var(--fg); }
+.still:hover .go, .still:active .go { transform: translate(2px, -2px); }
+.still:active img { transform: scale(0.92); }
+.still:hover { text-decoration: none; }
+/* it sits to the right of the name, as the PC does on wide screens (the name's still read first) */
+html:not(.has-stage) header { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto 1fr; column-gap: 16px; align-items: start; } /* (if Slumpy is taller, the room goes under the last line) */
+html:not(.has-stage) header > :not(.still) { grid-column: 1; }
+html:not(.has-stage) .still { grid-column: 2; grid-row: 1 / span 3; flex-direction: column; gap: 6px; margin: 2px 0 0; }
+html:not(.has-stage) .still > span { font-size: 12px; white-space: nowrap; }
+@keyframes still-bob { 50% { transform: translateY(-3px); } }
+@keyframes still-wake { 0%, 78%, 100% { filter: grayscale(1) contrast(0.9); opacity: 0.85; } 86%, 92% { filter: none; opacity: 1; } }
 
 /* ---- the PC (pc.js) ---- */
 .stage { display: none; }
