@@ -16,3 +16,10 @@ if (clock) {
   tick()
   setInterval(tick, 15000)
 }
+
+// The email link: the address isn't written in the page (scrapers), it's put together here.
+// Without JavaScript the link goes to github instead.
+for (const a of document.querySelectorAll('a[data-u][data-d]')) {
+  a.href = `mailto:${a.dataset.u}@${a.dataset.d}`
+  a.removeAttribute('title')
+}

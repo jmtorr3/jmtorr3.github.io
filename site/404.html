@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>nothing here · jorge manuel torre</title>
+  <!-- served at any missing path (/a/b/c), so every URL here starts with / -->
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    /* slumpy, unsure: one eye up, one squinting. grey like the PC on the front page, colour when pointed at */
+    .lost { display: block; width: 56px; height: auto; margin-bottom: 20px; filter: grayscale(1); transition: filter 0.4s; }
+    .lost:hover { filter: none; }
+    .lost .eye { animation: look 5s ease-in-out infinite; }
+    .lost .eye + .eye { animation-delay: 0.15s; }
+    @keyframes look { 0%, 40%, 100% { transform: none; } 50%, 90% { transform: translateX(3px); } }
+    @media (prefers-reduced-motion: reduce) { .lost .eye { animation: none; } }
+  </style>
+</head>
+<body>
+  <div class="col">
+    <header>
+      <svg class="lost" viewBox="0 0 56 48" aria-hidden="true">
+        <rect x="1" y="1" width="54" height="40" rx="4" fill="#ddd6c3"/>
+        <rect x="6" y="5" width="44" height="31" rx="2" fill="#08090b"/>
+        <rect class="eye" x="19" y="12" width="5" height="12" fill="#f4f4f2"/>
+        <rect class="eye" x="32" y="19" width="5" height="4" fill="#f4f4f2"/>
+        <rect x="18" y="41" width="20" height="6" rx="1" fill="#cbc3ae"/>
+      </svg>
+      <h1>nothing here.</h1>
+      <p><a href="/">← back</a></p>
+    </header>
+  </div>
+</body>
+</html>

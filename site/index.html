@@ -37,8 +37,11 @@
   <meta property="og:title" content="Jorge Manuel Torre">
   <meta property="og:description" content="Systems &amp; security engineer.">
   <meta property="og:url" content="https://jmtorr3.github.io/">
-  <meta property="og:image" content="https://jmtorr3.github.io/avatar.jpg">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://jmtorr3.github.io/card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="jorge manuel torre, systems &amp; security, next to a beige retro pc">
+  <meta name="twitter:card" content="summary_large_image">
 
   <script type="application/ld+json">
   {
@@ -48,7 +51,6 @@
     "jobTitle": "Systems & Security Engineer",
     "url": "https://jmtorr3.github.io/",
     "image": "https://jmtorr3.github.io/avatar.jpg",
-    "email": "mailto:jorgetorre06@gmail.com",
     "address": { "@type": "PostalAddress", "addressLocality": "Ashburn", "addressRegion": "VA", "addressCountry": "US" },
     "alumniOf": { "@type": "CollegeOrUniversity", "name": "Virginia Tech" },
     "sameAs": ["https://github.com/jmtorr3", "https://www.linkedin.com/in/jmt1006/", "https://jmtorr3.sh/", "https://blog.jmtorr3.sh/"]
@@ -59,8 +61,11 @@
   <div class="page">
     <div class="col">
       <header>
+        <!-- where there's no 3D PC (phones, no WebGL): a still of it, a quiet way to jmtorr3.sh -->
+        <a class="slumpy still no-stage" href="https://jmtorr3.sh/" aria-label="jmtorr3.sh, the interactive version of this site"><img src="slumpy-still.webp" width="32" height="37" alt=""></a>
         <h1>jorge manuel torre</h1>
         <p>systems &amp; security.</p>
+        <p>open to swe, ai/ml, systems &amp; security roles.</p>
       </header>
 
       <main>
@@ -79,7 +84,7 @@
         <section aria-label="elsewhere">
           <h2>elsewhere</h2>
           <ul class="rows">
-            <li><a href="mailto:jorgetorre06@gmail.com">email</a></li>
+            <li><a href="https://github.com/jmtorr3" data-u="jorgetorre06" data-d="gmail.com" title="email (needs javascript)">email</a></li>
             <li><a href="https://github.com/jmtorr3">github</a></li>
             <li><a href="https://www.linkedin.com/in/jmt1006/">linkedin</a></li>
             <li>
@@ -87,7 +92,7 @@
               <span class="alt"><a href="resume/Jorge_Manuel_Torre_Resume_Systems.pdf">sys</a> <a href="resume/Jorge_Manuel_Torre_Resume_ML.pdf">ml</a></span>
             </li>
             <!-- where there's no PC to click (phones, no WebGL), the way to jmtorr3.sh -->
-            <li class="no-stage"><a href="https://jmtorr3.sh/">jmtorr3.sh</a></li>
+            <li class="no-stage"><a class="slumpy" href="https://jmtorr3.sh/">jmtorr3.sh</a></li>
           </ul>
         </section>
       </main>
@@ -95,11 +100,11 @@
       <footer>ashburn, va <time data-clock></time></footer>
     </div>
 
-    <!-- the PC from jmtorr3.sh (pc.js): spins; hover a project and it shows it on its screen,
+    <!-- the PC from jmtorr3.sh (pc.js): turns toward the pointer; hover a project and it shows it on its screen,
          with a line about it underneath; click it and this page switches off into jmtorr3.sh -->
     <aside class="stage">
       <a class="pc3d slumpy" href="https://jmtorr3.sh/" aria-label="jmtorr3.sh, the interactive version of this site"></a>
-      <p class="caption" aria-live="polite">booting<span class="cursor">_</span></p>
+      <p class="caption">booting<span class="cursor">_</span></p>
       <!-- the 3D model (Sketchfab, free standard license) -->
       <a class="credit" href="https://sketchfab.com/3d-models/retro-computer-pc-low-poly-3d-model-980ecb6ba9d748948b40a09bf7d855b4">pc by heycronus</a>
     </aside>

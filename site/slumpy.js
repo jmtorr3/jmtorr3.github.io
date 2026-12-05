@@ -49,11 +49,46 @@
   }
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
 
+  // Is jmtorr3.sh up? It's self-hosted behind a Cloudflare tunnel, and when it's down Cloudflare answers
+  // with an HTML error page. A fetch can't tell from here (cross-origin, the answer's opaque), but an image
+  // can: its real favicon loads, an error page doesn't. Not heard back in 1.2s: take it as down.
+  const PROBE = 'https://jmtorr3.sh/favicon.ico'
+  const up = () => new Promise((resolve) => {
+    const img = new Image()
+    const done = (ok) => { clearTimeout(timer); img.onload = img.onerror = null; resolve(ok) }
+    const timer = setTimeout(() => done(false), 1200)
+    img.onload = () => done(img.naturalWidth > 0)
+    img.onerror = () => done(false)
+    img.src = `${PROBE}?up=${Date.now()}`
+  })
+
   addEventListener('DOMContentLoaded', () => {
-    // switch off, then go
-    for (const slumpy of document.querySelectorAll('.slumpy')) slumpy.addEventListener('click', (e) => {
+    // check it's up, switch off, then go
+    let checking = false
+    for (const slumpy of document.querySelectorAll('.slumpy')) slumpy.addEventListener('click', async (e) => {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return // new tab etc.: let the link do it
       e.preventDefault()
+      if (checking) return
+      checking = true
+      const ok = await up()
+      checking = false
+      if (!ok) {
+        // down: don't go. pc.js (if the PC's there) dozes Slumpy off and says so; if not (phones), a
+        // quiet note right after whatever was tapped says so, for a few seconds
+        const asleep = new CustomEvent('slumpy:asleep', { cancelable: true })
+        if (slumpy.dispatchEvent(asleep) && !slumpy.dataset.napping) {
+          // floated just right of it, so nothing on the page moves
+          const r = slumpy.getBoundingClientRect()
+          const note = document.createElement('span')
+          note.setAttribute('role', 'status')
+          note.style.cssText = `position:absolute;left:${r.right + scrollX + 10}px;top:${r.top + scrollY + r.height / 2}px;transform:translateY(-50%);color:var(--muted);font-size:12px;white-space:nowrap`
+          note.textContent = 'napping. try later.'
+          document.body.append(note)
+          slumpy.dataset.napping = '1'
+          setTimeout(() => { note.remove(); delete slumpy.dataset.napping }, 4000)
+        }
+        return
+      }
       const go = () => (location.href = slumpy.href)
       if (reduced) return go()
       try { crtOffSound() } catch { /* no sound, still goes */ }

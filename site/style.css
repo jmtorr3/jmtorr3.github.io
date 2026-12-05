@@ -5,7 +5,9 @@
   --bg: #f6f5f2;
   --fg: #141414;
   --muted: #8d8b86;
-  --faint: #c9c6bf;
+  --faint: #b9b6af;
+  --dim: 0.4; /* the other rows, while one is hovered */
+  --u: calc(1rem / 14); /* one px at the base 14px type; everything grows with it on big screens */
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -13,17 +15,20 @@
     --bg: #0e0e0e;
     --fg: #ededeb;
     --muted: #7a7873;
-    --faint: #3a3936;
+    --faint: #5e5c57;
+    --dim: 0.5;
     color-scheme: dark;
   }
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html { -webkit-text-size-adjust: 100%; }
+/* 14px, a little bigger on big screens (by the shorter side, so ultrawides don't balloon): 16px at
+   1440 tall, 20px at 4K */
+html { -webkit-text-size-adjust: 100%; font-size: clamp(14px, calc(0.75vmin + 5px), 20px); }
 body {
   background: var(--bg);
   color: var(--fg);
-  font: 400 14px/1.6 "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  font: 400 1rem/1.6 "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
   font-feature-settings: "tnum";
   -webkit-font-smoothing: antialiased;
 }
@@ -34,6 +39,7 @@ a:hover { text-decoration: underline; text-decoration-color: var(--faint); text-
 a:focus-visible { outline: 1px solid var(--fg); outline-offset: 3px; }
 
 h1, h2 { font: inherit; }
+header p { text-wrap: balance; }
 header p, h2, .rows span, .rows time, footer { color: var(--muted); }
 
 /* ---- the words ---- */
@@ -42,27 +48,40 @@ header p, h2, .rows span, .rows time, footer { color: var(--muted); }
   min-height: 100svh;
   display: flex;
   flex-direction: column;
-  gap: 72px;
+  gap: calc(72 * var(--u));
   max-width: calc(600px + 8vw);
   padding: 14vh 24px 8vh 8vw;
 }
-main { display: flex; flex-direction: column; gap: 40px; }
+main { display: flex; flex-direction: column; gap: calc(40 * var(--u)); }
 
 /* label on the left, list on the right */
-section { display: grid; grid-template-columns: 96px 1fr; }
+section { display: grid; grid-template-columns: calc(96 * var(--u)) minmax(0, 1fr); }
 .rows { list-style: none; }
-.rows li { display: flex; gap: 12px; align-items: baseline; transition: opacity 0.2s; }
+.rows li { display: flex; gap: calc(12 * var(--u)); align-items: baseline; transition: opacity 0.2s; }
 .rows li > * { white-space: nowrap; }
 .rows li > span { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .rows time { margin-left: auto; }
-.rows .alt { display: inline-flex; gap: 8px; font-size: 12px; }
+.rows .alt { display: inline-flex; gap: calc(8 * var(--u)); font-size: calc(12rem / 14); }
 .rows .alt a { color: var(--muted); }
 
 /* hovering one row quiets the rest */
-.rows:hover li { opacity: 0.35; }
-.rows:hover li:hover { opacity: 1; }
+@media (hover: hover) { .rows:hover li { opacity: var(--dim); } }
+@media (hover: hover) { .rows:hover li:hover { opacity: 1; } }
 
-footer { margin-top: auto; display: flex; gap: 12px; }
+footer { margin-top: auto; display: flex; gap: calc(12 * var(--u)); }
+
+/* no 3D PC here (phones, no WebGL): a still of it above the name, grey until touched, like the real one */
+.still { display: block; width: max-content; margin-bottom: 20px; }
+.still img {
+  display: block;
+  width: 64px; /* 2px a pixel, like the 3D one */
+  height: auto;
+  image-rendering: pixelated;
+  filter: grayscale(1) contrast(0.9);
+  opacity: 0.85;
+  transition: filter 0.4s, opacity 0.4s;
+}
+.still:hover img, .still:focus-visible img, .still:active img { filter: none; opacity: 1; }
 
 /* ---- the PC (pc.js) ---- */
 .stage { display: none; }
@@ -72,13 +91,13 @@ html.has-stage .stage {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: calc(8 * var(--u));
 }
 html.has-stage .no-stage { display: none; }
 
 .pc3d {
   position: relative;
-  width: min(36vw, 64vh, 520px);
+  width: min(40vw, 64vh, calc(520 * var(--u)));
   aspect-ratio: 1;
   opacity: 0;
   filter: grayscale(1) contrast(0.9);
@@ -94,10 +113,10 @@ html.has-stage .no-stage { display: none; }
 .pc3d canvas.chunky { image-rendering: pixelated; }
 
 /* under the PC: where clicking it goes, or a line about the project being shown */
-.caption { color: var(--muted); min-height: 1.6em; white-space: nowrap; }
-.caption b { font-weight: inherit; color: var(--fg); margin-right: 10px; }
+.caption { color: var(--muted); min-height: 1.6em; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.caption b { font-weight: inherit; color: var(--fg); margin-right: calc(10 * var(--u)); }
 /* credit for the 3D model: tucked in the corner, faint until pointed at */
-.credit { position: absolute; right: 6vw; bottom: 8vh; font-size: 11px; line-height: 22px; color: var(--faint); } /* (on the clock's line) */
+.credit { position: absolute; right: var(--side); bottom: 8vh; font-size: calc(11rem / 14); line-height: 1.6rem; color: var(--faint); } /* (on the clock's line) */
 .credit:hover { color: var(--muted); }
 .caption .cursor { animation: blink 1s steps(1) infinite; }
 @keyframes blink { 50% { opacity: 0; } }
@@ -123,22 +142,43 @@ footer { animation-delay: 900ms; }
 .caption { animation-delay: 700ms; }
 
 /* wide screens, with the PC up: the words on the left half, the PC on the right half; each project
-   is just its name and year, its line shows under the PC */
+   is just its name and year, its line shows under the PC;
+   on very wide screens the two halves stop growing apart: the whole thing caps out and sits in the middle */
 @media (min-width: 900px) {
-  html.has-stage .page { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); height: 100svh; min-height: 560px; }
-  html.has-stage .col { min-height: 0; height: 100%; max-width: 560px; padding: 12vh 24px 8vh 8vw; }
+  html.has-stage { --side: min(6vw, calc(96 * var(--u))); }
+  html.has-stage .page {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    height: 100svh; min-height: calc(560 * var(--u));
+    max-width: calc(1440 * var(--u)); margin-inline: auto;
+  }
+  html.has-stage .col { min-height: 0; height: 100%; gap: clamp(calc(32 * var(--u)), 9vh, calc(72 * var(--u))); max-width: calc(560 * var(--u)); padding: 12vh calc(24 * var(--u)) 8vh min(8vw, calc(112 * var(--u))); }
   html.has-stage .rows li[data-preview] > span { display: none; }
-  html.has-stage .stage { padding: 8vh 6vw 8vh 0; }
+  html.has-stage .stage { padding: 8vh var(--side) 8vh 0; }
+}
+/* short and wide (phones on their side, short windows): less air up top */
+@media (max-height: 500px) {
+  .col { padding-top: 40px; gap: 48px; }
 }
 
+/* phones: one column that just flows (no clock pinned to the bottom), a little bigger, roomier rows
+   to tap, and each project's line under its name (there's no PC here to show it) */
 @media (max-width: 520px) {
-  .col { padding-top: 10vh; gap: 56px; }
-  section { grid-template-columns: 1fr; gap: 8px; }
-  .rows span { display: none; } /* names and years only on a phone */
-  .rows .alt { display: inline-flex; }
+  body { font-size: 15px; }
+  .col { min-height: 0; gap: 48px; padding: 8vh 24px 10vh; }
+  main { gap: 36px; }
+  footer { margin-top: 0; }
+  section { grid-template-columns: 1fr; gap: 6px; }
+  .rows li { padding: 5px 0; }
+  .rows li[data-preview] { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; }
+  .rows li[data-preview] > a { grid-column: 1; }
+  .rows li[data-preview] > time { grid-column: 2; grid-row: 1; margin-left: 0; }
+  .rows li[data-preview] { padding: 7px 0; }
+  .rows li[data-preview] > span { grid-column: 1 / -1; font-size: 13px; line-height: 1.3; }
+  .rows .alt { display: inline-flex; gap: 12px; }
+  .rows .alt a { padding: 2px 0; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
-@media print { .stage, footer { display: none; } .col { padding: 0; min-height: 0; } }
+@media print { .stage, footer, .still { display: none; } .col { padding: 0; min-height: 0; } }
 
 /* the CRT switch-off (slumpy.js): the picture closes in to a bright line, then a dot, then dark */
 .crt { position: fixed; inset: 0; z-index: 1000; pointer-events: none; }
