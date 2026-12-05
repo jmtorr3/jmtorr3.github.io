@@ -74,28 +74,38 @@ footer { margin-top: auto; display: flex; gap: calc(12 * var(--u)); }
    something to tap: it says where it goes, bobs gently, warms into color every few seconds as if waking
    up, and gives under a finger */
 .still { display: flex; align-items: center; gap: 14px; width: max-content; margin-bottom: 20px; -webkit-tap-highlight-color: transparent; }
-.still img {
+.still .pc {
+  position: relative;
   display: block;
-  width: 64px; /* 2px a pixel, like the 3D one */
-  height: auto;
-  image-rendering: pixelated;
   filter: grayscale(1) contrast(0.9);
   opacity: 0.85;
   animation: still-bob 3.2s ease-in-out infinite, still-wake 7s ease-in-out 1.5s infinite;
   transition: filter 0.4s, opacity 0.4s, transform 0.15s;
 }
-.still > span { color: var(--muted); font-size: 13px; }
+.still img { display: block; width: 64px; /* 2px a pixel, like the 3D one */ height: auto; image-rendering: pixelated; }
+/* its screen, live (slumpy.js): the picture's 14x12-pixel screen covered over, and his eyes drawn on it,
+   2x4 pixels each, moved a whole pixel at a time; --x/--y say where he's looking (-2..2) */
+.still .face { position: absolute; left: 20px; top: 10px; width: 28px; height: 24px; background: #05070b; overflow: hidden; --x: 0; --y: 0; }
+.still .face i {
+  position: absolute; top: 8px; width: 4px; height: 8px; background: #f4f6fb;
+  transform: translate(calc(var(--x) * 2px), calc(var(--y) * 2px));
+}
+.still .face i + i { left: 16px; }
+.still .face i:first-child { left: 8px; }
+.still .face.blink i { top: 14px; height: 2px; }
+.still .face.sleepy i { top: 12px; height: 4px; }
+.still .label { color: var(--muted); font-size: 13px; }
 .still .go { display: inline-block; transition: transform 0.2s; }
-.still:hover img, .still:focus-visible img, .still:active img { filter: none; opacity: 1; animation: none; }
-.still:hover > span, .still:focus-visible > span, .still:active > span { color: var(--fg); }
+.still:hover .pc, .still:focus-visible .pc, .still:active .pc { filter: none; opacity: 1; animation: none; }
+.still:hover .label, .still:focus-visible .label, .still:active .label { color: var(--fg); }
 .still:hover .go, .still:active .go { transform: translate(2px, -2px); }
-.still:active img { transform: scale(0.92); }
+.still:active .pc { transform: scale(0.92); }
 .still:hover { text-decoration: none; }
 /* it sits to the right of the name, as the PC does on wide screens (the name's still read first) */
-html:not(.has-stage) header { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto 1fr; column-gap: 16px; align-items: start; } /* (if Slumpy is taller, the room goes under the last line) */
+html:not(.has-stage) header { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 1fr; column-gap: 16px; align-items: start; } /* (if Slumpy is taller, the room goes under the last line) */
 html:not(.has-stage) header > :not(.still) { grid-column: 1; }
-html:not(.has-stage) .still { grid-column: 2; grid-row: 1 / span 3; flex-direction: column; gap: 6px; margin: 2px 0 0; }
-html:not(.has-stage) .still > span { font-size: 12px; white-space: nowrap; }
+html:not(.has-stage) .still { grid-column: 2; grid-row: 1 / span 2; flex-direction: column; gap: 6px; margin: 2px 0 0; }
+html:not(.has-stage) .still .label { font-size: 12px; white-space: nowrap; }
 @keyframes still-bob { 50% { transform: translateY(-3px); } }
 @keyframes still-wake { 0%, 78%, 100% { filter: grayscale(1) contrast(0.9); opacity: 0.85; } 86%, 92% { filter: none; opacity: 1; } }
 

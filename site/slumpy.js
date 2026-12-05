@@ -62,7 +62,63 @@
     img.src = `${PROBE}?up=${Date.now()}`
   })
 
+  // The still Slumpy (phones, no WebGL): his eyes, as on the 3D one. He blinks now and then, glances
+  // about, looks toward wherever you touch or point, and dozes off if jmtorr3.sh is down.
+  function eyes(still) {
+    const face = still.querySelector('.face')
+    if (!face) return
+    let holdUntil = 0 // looking at something: no glancing about till then
+    const look = (x, y) => {
+      face.style.setProperty('--x', Math.max(-2, Math.min(2, Math.round(x))))
+      face.style.setProperty('--y', Math.max(-2, Math.min(2, Math.round(y))))
+    }
+    const blink = () => {
+      if (!face.classList.contains('sleepy')) {
+        face.classList.add('blink')
+        setTimeout(() => face.classList.remove('blink'), 140)
+      }
+      setTimeout(blink, 2500 + Math.random() * 3000)
+    }
+    // looking about on his own: somewhere new every second or two; now and then a quick look one way
+    // and the other, or a look back at you (straight ahead)
+    const spot = () => [Math.round(Math.random() * 4 - 2), Math.round(Math.random() * 3 - 1.5)]
+    const glance = () => {
+      let next = 700 + Math.random() * 1500
+      if (performance.now() > holdUntil && !face.classList.contains('sleepy')) {
+        const r = Math.random()
+        if (r < 0.2) look(0, 0)
+        else if (r < 0.35) {
+          // side to side
+          const y = Math.round(Math.random() * 2 - 1)
+          look(-2, y)
+          setTimeout(() => look(2, y), 380)
+          next += 380
+        } else look(...spot())
+      }
+      setTimeout(glance, next)
+    }
+    // toward a touch or the pointer: a whole step for every 60px or so, then a while before glancing again
+    const toward = (e) => {
+      if (face.classList.contains('sleepy')) return
+      const r = face.getBoundingClientRect()
+      look((e.clientX - (r.left + r.width / 2)) / 60, (e.clientY - (r.top + r.height / 2)) / 80)
+      holdUntil = performance.now() + 2500
+    }
+    addEventListener('pointerdown', toward, { passive: true })
+    addEventListener('pointermove', toward, { passive: true })
+    still.addEventListener('slumpy:asleep', () => {
+      face.classList.add('sleepy')
+      look(0, 0)
+      setTimeout(() => face.classList.remove('sleepy'), 4000)
+    })
+    // (even with reduced motion: they're a pixel or two, not motion that bothers anyone; the bob and
+    // the color coming and going are off then, in style.css)
+    setTimeout(blink, 1500)
+    setTimeout(glance, 600)
+  }
+
   addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.still').forEach(eyes)
     // check it's up, switch off, then go
     let checking = false
     for (const slumpy of document.querySelectorAll('.slumpy')) slumpy.addEventListener('click', async (e) => {
