@@ -1,22 +1,28 @@
 // The PC from jmtorr3.sh, spinning in place on the right half. Hover: it grows and colors in.
 // Click: the page switches off like a CRT and jmtorr3.sh turns on (slumpy.js, it's a .slumpy link).
 // Hover a project in the list and it turns to face you with that project on its screen, and a line
-// about it underneath. Once it's up, <html> gets .has-stage, which lays the page out in two halves.
+// about it underneath. (<html>'s .has-stage, set in index.html before the page is drawn, lays the page
+// out in two halves; if the PC can't be set up after all, it's taken off again.)
+// While it loads, the words fade in one after another (style.css); once they're in and it's ready, it
+// powers on: rises in, its screen switching on like a CRT, in color for a moment before going grey.
 // Shaded like jmtorr3.sh (slumpfolio's PicoMaterial: one light level per face, in 4 bands, with a
 // checkerboard between two of them), drawn at half the resolution so its pixels stay chunky; its
 // screen is drawn again on top at full resolution, so what's on it stays sharp.
 // Not on narrow screens: there three.js is never even downloaded.
 const link = document.querySelector('.pc3d')
-if (link && matchMedia('(min-width: 900px)').matches) start(link).catch(() => {})
+if (link && document.documentElement.classList.contains('has-stage'))
+  start(link).catch(() => document.documentElement.classList.remove('has-stage'))
 
 async function start(link) {
-  const THREE = await import('three')
-  const { GLTFLoader } = await import('./vendor/loaders/GLTFLoader.js')
+  // all at once (index.html's already fetching them)
+  const [THREE, { GLTFLoader }] = await Promise.all([import('three'), import('./vendor/loaders/GLTFLoader.js')])
   const PIXEL = 2 // screen px per rendered px
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches
 
   const caption = document.querySelector('.caption')
-  const idleCaption = caption.innerHTML
+  const bootCaption = caption.innerHTML // "booting_", until it's on
+  const idleCaption = 'jmtorr3.sh ↗'
+  let on = false
   // two canvases, one over the other: the PC, chunky; and its screen, sharp
   const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: false })
   renderer.setPixelRatio(1)
@@ -92,6 +98,7 @@ async function start(link) {
   faceTex.anisotropy = 4
   let blink = false
   let preview = null // the hovered project's <img>
+  let power = still ? 1 : 0 // the screen switching on, 0 → 1 (a bright line opening up, then fading)
   const drawScreen = () => {
     ctx.fillStyle = '#05070b'
     ctx.fillRect(0, 0, W, H)
@@ -107,6 +114,10 @@ async function start(link) {
       const h = blink ? 24 : 120
       ctx.fillRect(144, H / 2 - h / 2, 48, h)
       ctx.fillRect(288, H / 2 - h / 2, 48, h)
+    }
+    if (power < 1) {
+      ctx.fillStyle = `rgba(235, 245, 255, ${1 - power})`
+      ctx.fillRect(0, 0, W, H)
     }
     faceTex.needsUpdate = true
   }
@@ -144,7 +155,7 @@ async function start(link) {
     const hide = () => {
       preview = null
       link.classList.remove('previewing')
-      caption.innerHTML = idleCaption
+      caption.innerHTML = on ? idleCaption : bootCaption
     }
     row.addEventListener('pointerenter', show)
     row.addEventListener('pointerleave', hide)
@@ -196,6 +207,11 @@ async function start(link) {
       setTimeout(() => (blink = false), 140)
       nextBlink = now + 2500 + Math.random() * 3000
     }
+    // switching on: the screen opens from a line to full height, white fading to the picture
+    if (on && power < 1) {
+      power = Math.min(1, power + dt / 0.55)
+      screen.scale.y = Math.max(0.02, Math.min(1, power * 2.5))
+    }
     drawScreen()
     // the PC, chunky, without its screen; then the screen, sharp, behind the PC's bezel
     screen.visible = false
@@ -207,6 +223,13 @@ async function start(link) {
     requestAnimationFrame(frame)
   }
   link.append(renderer.domElement, sharp.domElement)
+  if (!still) screen.scale.y = 0.02
   requestAnimationFrame(frame)
-  document.documentElement.classList.add('has-stage')
+
+  // power on, once the words have come in (style.css: about a second): in color for a moment, then grey
+  await new Promise((r) => setTimeout(r, still ? 0 : Math.max(0, 1100 - performance.now())))
+  on = true
+  if (!preview) caption.innerHTML = idleCaption
+  link.classList.add('ready', 'booting')
+  setTimeout(() => link.classList.remove('booting'), still ? 0 : 1600)
 }
