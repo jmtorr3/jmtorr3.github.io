@@ -409,6 +409,7 @@ async function start(link) {
   shadow.position.y = box.min.y - mid.y - 0.005
   shadow.renderOrder = -1
   scene.add(shadow)
+  const aim = new THREE.Vector3() // (scratch, for the camera's aim)
   const SCREEN_FRONT = new THREE.Vector3(0.5625, 1.125, 0.62 - 0.25) // (in the model's own space)
 
   // a dark page: the beige toned down a little, so it doesn't glare
@@ -474,7 +475,49 @@ async function start(link) {
     for (const p of pieces) p.mesh.scale.setScalar(still ? 1 : 0.001)
     scene.add(group)
     hint = { group, pieces, shownAt: performance.now() / 1000, baseY: group.position.y }
+    fitHint()
     say('explore my pc')
+  }
+  // Where the camera goes once the hint's up: looking down at the same angle as before, but far enough
+  // back (and aimed high enough) that the words, at their highest (floating up, letters overshooting as they
+  // pop) and the PC's whole footprint, whichever way it's turned, all fit with a margin on every side.
+  // Found by trying: project the extremes, then move back and re-aim until they span 80% of the view.
+  const REST_POS = new THREE.Vector3(0, 1.4, 5.6)
+  const REST_LOOK = new THREE.Vector3(0, 0.05, 0)
+  const fit = { pos: REST_POS.clone(), look: REST_LOOK.clone() }
+  const fitHint = () => {
+    if (!hint) return
+    const yTop = hint.baseY + 21.5 * VOX + 0.02 + 0.06 // its top row of blocks, floated up, overshot
+    const half = 21.5 * VOX // half of "EXPLORE"'s width (7 letters, 6 blocks apart)
+    const yBot = box.min.y - mid.y
+    const R = Math.hypot(size.x, size.z) / 2 // the PC's footprint, turned any way
+    const pts = [new THREE.Vector3(-half, yTop, 0), new THREE.Vector3(half, yTop, 0), new THREE.Vector3(0, yTop, 0)]
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * 2 * Math.PI
+      pts.push(new THREE.Vector3(Math.cos(a) * R, yBot, Math.sin(a) * R), new THREE.Vector3(Math.cos(a) * R, top, Math.sin(a) * R))
+    }
+    const cam = camera.clone()
+    const dir = REST_POS.clone().sub(REST_LOOK).normalize()
+    const tan = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2))
+    let yc = (yTop + yBot) / 2
+    let d = REST_POS.distanceTo(REST_LOOK)
+    const q = new THREE.Vector3()
+    for (let k = 0; k < 60; k++) {
+      cam.position.set(0, yc, 0).addScaledVector(dir, d)
+      cam.lookAt(0, yc, 0)
+      cam.updateMatrixWorld()
+      let hi = -Infinity, lo = Infinity, wide = 0
+      for (const p of pts) {
+        q.copy(p).project(cam)
+        hi = Math.max(hi, q.y)
+        lo = Math.min(lo, q.y)
+        wide = Math.max(wide, Math.abs(q.x) * cam.aspect)
+      }
+      d *= Math.max((hi - lo) / 2, wide / cam.aspect) / 0.8
+      yc += ((hi + lo) / 2) * d * tan * 0.5
+    }
+    fit.pos.copy(cam.position)
+    fit.look.set(0, yc, 0)
   }
   const resize = () => {
     const { width, height } = link.getBoundingClientRect()
@@ -482,6 +525,7 @@ async function start(link) {
     sharp.setSize(Math.max(1, Math.round(width)), Math.max(1, Math.round(height)), false)
     camera.aspect = width / height
     camera.updateProjectionMatrix()
+    fitHint() // (the view's shape changed: frame the hint again)
     // the screen's about a quarter of the canvas tall: a scanline every 3 device pixels of it
     screenMat.uniforms.lines.value = Math.max(60, Math.min(192, Math.round((height * sharp.getPixelRatio() * 0.26) / 3)))
   }
@@ -557,8 +601,8 @@ async function start(link) {
       // the camera eases back and up a little, so there's room for the hint over the PC; the hint faces it
       const k = still ? 1 : Math.min(1, (t - hint.shownAt) / 0.8)
       const z = 1 - (1 - k) ** 3
-      camera.position.set(0, 1.4 + 0.4 * z, 5.6 + 1.5 * z)
-      camera.lookAt(0, 0.05 + 0.32 * z, 0)
+      camera.position.lerpVectors(REST_POS, fit.pos, z)
+      camera.lookAt(aim.lerpVectors(REST_LOOK, fit.look, z))
       hint.group.lookAt(camera.position)
       if (!still) hint.group.rotateY(Math.sin((t - hint.shownAt) * 0.9) * 0.35) // turning a little: it's 3D
     }
