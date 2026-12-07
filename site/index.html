@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="style.css">
   <script src="slumpy.js" defer></script>
   <script src="stats.js" defer></script>
+  <script src="peek.js" defer></script>
   <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
   <!-- Before anything's drawn: is there going to be a PC (a wide screen that can do WebGL)? Then lay the
        page out for it from the first frame, and start fetching three.js and the model right away, all at
@@ -71,22 +72,22 @@
         <section aria-label="work">
           <h2>work</h2>
           <ul class="rows">
-            <li data-preview="previews/chud.webp"><a href="https://github.com/jmtorr3/CHUD">chud</a> <span>breaking llm safety defenses</span> <time>2026</time></li>
-            <li data-preview="previews/celeste-rl.webp"><a href="https://jmtorr3.github.io/celeste-rl-web/">celeste-rl</a> <span>teaching a dqn to dash</span> <time>2026</time></li>
+            <li data-preview="previews/chud.webp"><a href="https://github.com/jmtorr3/CHUD">chud</a> <span>beat an llm safety defense: 89% attack success</span> <time>2026</time></li>
+            <li data-preview="previews/celeste-rl.webp"><a href="https://jmtorr3.github.io/celeste-rl-web/">celeste-rl</a> <span>dqn completion 8% → 60%</span> <time>2026</time></li>
             <li data-preview="previews/blog.webp"><a href="https://blog.jmtorr3.sh/">blog</a> <span>self-hosted, no api</span> <time>2026</time></li>
             <li data-preview="previews/garage64.webp"><a href="https://g64.jmtorr3.sh/">garage64</a> <span>minecraft car studio</span> <time>2025</time></li>
             <li data-preview="previews/parkgrid.webp"><a href="https://github.com/jmtorr3/smart-parking">parkgrid</a> <span>campus parking</span> <time>2025</time></li>
-            <li data-preview="previews/garage32.webp"><a href="https://modrinth.com/resourcepack/garage32">garage32</a> <span data-modrinth="garage32">1,100+ downloads</span></li>
+            <li data-preview="previews/garage32.webp"><a href="https://modrinth.com/resourcepack/garage32">garage32</a> <span data-modrinth="garage32">1,100+ downloads</span> <time>2020</time></li>
           </ul>
         </section>
 
         <section aria-label="elsewhere">
           <h2>elsewhere</h2>
           <ul class="rows">
-            <li><a href="https://github.com/jmtorr3" data-u="jorgetorre06" data-d="gmail.com" title="email (needs javascript)">email</a></li>
-            <li><a href="https://github.com/jmtorr3">github</a></li>
-            <li><a href="https://www.linkedin.com/in/jmt1006/">linkedin</a></li>
-            <li>
+            <li data-preview="previews/email.webp" data-about="say hi"><a href="https://github.com/jmtorr3" data-u="jorgetorre06" data-d="gmail.com" title="email (needs javascript)">email</a></li>
+            <li data-preview="previews/github.webp" data-about="code"><a href="https://github.com/jmtorr3">github</a></li>
+            <li data-preview="previews/linkedin.webp" data-about="work history"><a href="https://www.linkedin.com/in/jmt1006/">linkedin</a></li>
+            <li data-preview="previews/resume.webp" data-about="swe / systems / ml">
               <a href="resume/Jorge_Manuel_Torre_Resume_SWE.pdf">resume</a>
               <span class="alt"><a href="resume/Jorge_Manuel_Torre_Resume_Systems.pdf">sys</a> <a href="resume/Jorge_Manuel_Torre_Resume_ML.pdf">ml</a></span>
             </li>
@@ -97,7 +98,7 @@
       <footer>ashburn, va <time data-clock></time></footer>
     </div>
 
-    <!-- the PC from jmtorr3.sh (pc.js): turns toward the pointer; hover a project and it shows it on its screen,
+    <!-- the PC from jmtorr3.sh (pc.js): turns toward the pointer; hover a link and it shows it on its screen,
          with a line about it underneath; click it and this page switches off into jmtorr3.sh -->
     <aside class="stage">
       <a class="pc3d slumpy" href="https://jmtorr3.sh/" aria-label="jmtorr3.sh, the interactive version of this site"></a>

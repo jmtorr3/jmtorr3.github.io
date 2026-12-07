@@ -39,6 +39,8 @@ a:hover { text-decoration: underline; text-decoration-color: var(--faint); text-
 a:focus-visible { outline: 1px solid var(--fg); outline-offset: 3px; }
 
 h1, h2 { font: inherit; }
+/* the name: the one thing a step up, so the page has somewhere to start */
+h1 { font-size: calc(22rem / 14); font-weight: 500; letter-spacing: -0.015em; line-height: 1.25; margin-bottom: calc(4 * var(--u)); }
 header p { text-wrap: balance; }
 header p, h2, .rows span, .rows time, footer { color: var(--muted); }
 
@@ -57,16 +59,55 @@ main { display: flex; flex-direction: column; gap: calc(40 * var(--u)); }
 /* label on the left, list on the right */
 section { display: grid; grid-template-columns: calc(96 * var(--u)) minmax(0, 1fr); }
 .rows { list-style: none; }
-.rows li { display: flex; gap: calc(12 * var(--u)); align-items: baseline; transition: opacity 0.2s; }
+.rows li { position: relative; display: flex; gap: calc(12 * var(--u)); align-items: baseline; transition: opacity 0.2s; }
 .rows li > * { white-space: nowrap; }
 .rows li > span { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .rows time { margin-left: auto; }
 .rows .alt { display: inline-flex; gap: calc(8 * var(--u)); font-size: calc(12rem / 14); }
 .rows .alt a { color: var(--muted); }
 
-/* hovering one row quiets the rest */
+/* hovering one row quiets the rest, and a little block slides in beside it (it's the one on the PC);
+   the same from the keyboard */
 @media (hover: hover) { .rows:hover li { opacity: var(--dim); } }
 @media (hover: hover) { .rows:hover li:hover { opacity: 1; } }
+.rows:has(li:focus-visible, a:focus-visible) li { opacity: var(--dim); }
+.rows li:has(a:focus-visible) { opacity: 1; }
+.rows li[data-preview]::before {
+  content: ''; position: absolute; left: calc(-16 * var(--u)); top: calc(0.8em - 3 * var(--u));
+  width: calc(6 * var(--u)); height: calc(6 * var(--u)); background: var(--fg);
+  opacity: 0; transform: translateX(calc(-6 * var(--u))); transition: opacity 0.15s, transform 0.25s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+@media (hover: hover) { .rows li[data-preview]:hover::before { opacity: 1; transform: none; } }
+.rows li[data-preview]:has(a:focus-visible)::before { opacity: 1; transform: none; }
+
+/* no PC (phones, narrow windows): a little screen button by each link opens its preview under it (peek.js),
+   in a small CRT: a beige bezel, scanlines, dark corners; it switches on like a channel change */
+.peek {
+  font: inherit; color: var(--muted); background: none; border: 0; cursor: pointer;
+  display: inline-grid; place-items: center; width: 32px; height: 26px; margin: -4px 0; padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+.peek span { position: relative; width: 15px; height: 11px; border: 1.5px solid currentColor; border-radius: 2px; transition: background 0.15s; }
+.peek span::after { content: ''; position: absolute; left: 4px; top: 1.5px; border: 3px solid transparent; border-left: 4.5px solid currentColor; border-right: 0; }
+.peek[aria-expanded="true"] { color: var(--fg); }
+.peek[aria-expanded="true"] span { background: currentColor; }
+.peek[aria-expanded="true"] span::after { border-left-color: var(--bg); }
+.peek:focus-visible { outline: 1px solid var(--fg); outline-offset: 0; border-radius: 4px; }
+.rows li.peek-view { display: block; padding: 8px 0 14px; }
+.peek-screen {
+  position: relative; display: block; width: min(100%, 340px); aspect-ratio: 5 / 4;
+  border: 9px solid #d8d0bd; border-radius: 12px; background: #05070b; overflow: hidden;
+  box-shadow: 0 1px 0 9px #c4bba5, 0 10px 24px -8px rgba(0, 0, 0, 0.35);
+  margin: 9px; animation: peek-on 0.3s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.peek-screen img { display: block; width: 100%; height: 100%; object-fit: contain; border-radius: 4px; }
+.peek-screen::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: 4px;
+  background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.18) 0 1px, transparent 1px 3px);
+  box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.7);
+}
+@keyframes peek-on { from { clip-path: inset(49% 0 49% 0); filter: brightness(2.5); } 60% { filter: brightness(1.2); } }
+@media (prefers-color-scheme: dark) { .peek-screen { border-color: #b9b19e; box-shadow: 0 1px 0 9px #a39b88, 0 10px 24px -8px rgba(0, 0, 0, 0.6); } }
 
 footer { margin-top: auto; display: flex; gap: calc(12 * var(--u)); }
 
@@ -168,7 +209,7 @@ footer { animation-delay: 900ms; }
 .caption { animation-delay: 700ms; }
 
 /* wide screens, with the PC up: the words on the left half, the PC on the right half; each project
-   is just its name and year, its line shows under the PC;
+   is just its name and year (resume keeps its sys / ml links), its line shows under the PC;
    on very wide screens the two halves stop growing apart: the whole thing caps out and sits in the middle */
 @media (min-width: 900px) {
   html.has-stage { --side: min(6vw, calc(96 * var(--u))); }
@@ -178,7 +219,7 @@ footer { animation-delay: 900ms; }
     max-width: calc(1440 * var(--u)); margin-inline: auto;
   }
   html.has-stage .col { min-height: 0; height: 100%; gap: clamp(calc(32 * var(--u)), 9vh, calc(72 * var(--u))); max-width: calc(560 * var(--u)); padding: 12vh calc(24 * var(--u)) 8vh min(8vw, calc(112 * var(--u))); }
-  html.has-stage .rows li[data-preview] > span { display: none; }
+  html.has-stage .rows li[data-preview] > span:not(.alt) { display: none; } /* (a row's own line: not resume's sys / ml links) */
   html.has-stage .stage { padding: 8vh var(--side) 8vh 0; }
 }
 /* short and wide (phones on their side, short windows): less air up top */
@@ -190,16 +231,20 @@ footer { animation-delay: 900ms; }
    to tap, and each project's line under its name (there's no PC here to show it) */
 @media (max-width: 520px) {
   body { font-size: 15px; }
+  h1 { font-size: 21px; }
   .col { min-height: 0; gap: 48px; padding: 8vh 24px 10vh; }
   main { gap: 36px; }
   footer { margin-top: 0; }
   section { grid-template-columns: 1fr; gap: 6px; }
   .rows li { padding: 5px 0; }
-  .rows li[data-preview] { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; }
+  .rows li[data-preview] { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 4px; align-items: center; }
   .rows li[data-preview] > a { grid-column: 1; }
-  .rows li[data-preview] > time { grid-column: 2; grid-row: 1; margin-left: 0; }
+  .rows li[data-preview] > .peek { grid-column: 2; grid-row: 1; justify-self: start; }
+  .rows li[data-preview] > time { grid-column: 3; grid-row: 1; margin-left: 0; }
+  .rows li[data-preview] > .alt { grid-column: 3; grid-row: 1; }
+  .peek-screen { width: calc(100% - 18px); }
   .rows li[data-preview] { padding: 7px 0; }
-  .rows li[data-preview] > span { grid-column: 1 / -1; font-size: 13px; line-height: 1.3; }
+  .rows li[data-preview] > span:not(.alt) { grid-column: 1 / -1; font-size: 13px; line-height: 1.3; }
   .rows .alt { display: inline-flex; gap: 12px; }
   .rows .alt a { padding: 2px 0; }
 }

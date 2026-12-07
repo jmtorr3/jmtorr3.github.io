@@ -119,12 +119,14 @@
 
   addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.still').forEach(eyes)
-    // check it's up, switch off, then go
+    // check it's up, switch off, then go; once it's switching off, more clicks do nothing (no second
+    // sound or switch-off), until the page comes back (the Back button)
     let checking = false
+    let leaving = false
     for (const slumpy of document.querySelectorAll('.slumpy')) slumpy.addEventListener('click', async (e) => {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return // new tab etc.: let the link do it
       e.preventDefault()
-      if (checking) return
+      if (checking || leaving) return
       checking = true
       const ok = await up()
       checking = false
@@ -146,6 +148,7 @@
         return
       }
       const go = () => (location.href = slumpy.href)
+      leaving = true
       if (reduced) return go()
       try { crtOffSound() } catch { /* no sound, still goes */ }
       const crt = document.createElement('div')
@@ -156,7 +159,9 @@
 
     // coming back with the Back button (page restored from cache): turn the page back on
     addEventListener('pageshow', (e) => {
-      if (e.persisted) document.querySelectorAll('.crt').forEach((el) => el.remove())
+      if (!e.persisted) return
+      document.querySelectorAll('.crt').forEach((el) => el.remove())
+      leaving = false
     })
   })
 })()
