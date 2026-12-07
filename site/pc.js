@@ -310,10 +310,45 @@ async function start(link) {
   const restCaption = () => (asleep ? asleepCaption : on ? idleCaption : bootCaption)
   const rows = document.querySelectorAll('[data-preview]')
   const seen = new Set() // the links looked at so far: all of them, and the hint comes up (below)
+  // Clicking the PC goes into jmtorr3.sh; while a row's on its screen, straight into that row's window
+  // there (its data-pc: jmtorr3.sh/#project/chud, #app/resume...). So the pointer can get from the row
+  // over to the PC, the preview stays up a moment after leaving the row, and as long as it's on the PC.
+  // (?sh=<url> sends the PC to another copy of jmtorr3.sh, a local dev server, to try it out.)
+  const home = new URLSearchParams(location.search).get('sh') ?? link.href
+  const homeLabel = link.getAttribute('aria-label')
+  let current = null // the row on the PC's screen
+  let overPC = false
+  let leaving = 0 // the pending hide, after the pointer leaves a row
+  const hideNow = () => {
+    clearTimeout(leaving)
+    if (overPC && current) return
+    preview = null
+    current = null
+    link.classList.remove('previewing')
+    link.href = home
+    link.setAttribute('aria-label', homeLabel)
+    caption.innerHTML = restCaption()
+  }
+  link.addEventListener('pointerenter', () => {
+    overPC = true
+    clearTimeout(leaving)
+    if (!current?.dataset.pc) return
+    const b = document.createElement('b')
+    b.textContent = current.querySelector('a').textContent
+    caption.replaceChildren(b, 'open it inside jmtorr3.sh ↗')
+  })
+  link.addEventListener('pointerleave', () => {
+    overPC = false
+    hideNow()
+  })
   for (const row of rows) {
     const show = (e) => {
       seen.add(row)
       if (seen.size === rows.length) reveal()
+      clearTimeout(leaving)
+      current = row
+      link.href = row.dataset.pc ? new URL(`#${row.dataset.pc}`, home).href : home
+      link.setAttribute('aria-label', row.dataset.pc ? `${row.querySelector('a').textContent}, inside jmtorr3.sh` : homeLabel)
       const next = imageFor(row.dataset.preview)
       if (next !== preview) previewAt = performance.now()
       preview = next
@@ -327,15 +362,21 @@ async function start(link) {
       caption.replaceChildren(b, rest)
       if (e.type === 'focusin' && e.target.matches?.(':focus-visible')) say(rest ? `${b.textContent}: ${rest}` : b.textContent)
     }
-    const hide = () => {
-      preview = null
-      link.classList.remove('previewing')
-      caption.innerHTML = restCaption()
-    }
-    row.addEventListener('pointerenter', show)
-    row.addEventListener('pointerleave', hide)
+    // (while another row's showing, a row takes over only once the pointer rests on it a moment: on the
+    // way from a row over to the PC, the rows it passes don't swap the screen)
+    let entering = 0
+    row.addEventListener('pointerenter', (e) => {
+      if (!current || current === row) return show(e)
+      entering = setTimeout(() => show(e), 120)
+    })
+    row.addEventListener('pointerleave', () => {
+      clearTimeout(entering)
+      if (current !== row) return
+      clearTimeout(leaving)
+      leaving = setTimeout(hideNow, 900)
+    })
     row.addEventListener('focusin', show)
-    row.addEventListener('focusout', hide)
+    row.addEventListener('focusout', hideNow)
   }
   // the pointer coming to a list of links (or the keyboard into one): load every preview, the nearest first
   const warm = (e) => {
